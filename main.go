@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strconv"
 )
 
@@ -29,7 +30,17 @@ func localIPs() ([]string, error) {
 
 func main() {
 	var p = flag.Int("p", 3000, "port number")
+	var showVersion = flag.Bool("version", false, "show version")
 	flag.Parse()
+
+	if *showVersion {
+		version := "(devel)"
+		if buildInfo, ok := debug.ReadBuildInfo(); ok && buildInfo.Main.Version != "" {
+			version = buildInfo.Main.Version
+		}
+		fmt.Printf("lser %s\n", version)
+		return
+	}
 
 	serveDir := flag.Arg(0)
 	if serveDir == "" {
