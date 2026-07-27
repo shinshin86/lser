@@ -32,12 +32,19 @@ func main() {
 	var p = flag.Int("p", 3000, "port number")
 	flag.Parse()
 
-	port := ":" + strconv.Itoa(*p)
+	port := strconv.Itoa(*p)
+	listener, err := net.Listen("tcp", ":"+port)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[lser] Failed to start local server: %v\n", err)
+		os.Exit(1)
+	}
+	actualPort := listener.Addr().(*net.TCPAddr).Port
+
 	fs := http.FileServer(http.Dir("."))
 	http.Handle("/", fs)
 	fmt.Println("[lser] Start local server")
 	fmt.Println("----- YOUR LOCAL URL -----")
-	fmt.Printf("http://localhost:%d\n", *p)
+	fmt.Printf("http://localhost:%d\n", actualPort)
 
 	ip, err := ip()
 	if err != nil {
@@ -45,7 +52,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Printf("http://%s:%d\n", ip, *p)
+	fmt.Printf("http://%s:%d\n", ip, actualPort)
 
-	http.ListenAndServe(port, nil)
+	if err := http.Serve(listener, nil); err != nil {
+		fmt.Fprintf(os.Stderr, "[lser] Failed to serve: %v\n", err)
+		os.Exit(1)
+	}
 }
