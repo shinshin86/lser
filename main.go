@@ -31,6 +31,21 @@ func main() {
 	var p = flag.Int("p", 3000, "port number")
 	flag.Parse()
 
+	serveDir := flag.Arg(0)
+	if serveDir == "" {
+		serveDir = "."
+	}
+
+	serveDirInfo, err := os.Stat(serveDir)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[lser] failed to access serving directory %q: %v\n", serveDir, err)
+		os.Exit(1)
+	}
+	if !serveDirInfo.IsDir() {
+		fmt.Fprintf(os.Stderr, "[lser] serving path is not a directory: %q\n", serveDir)
+		os.Exit(1)
+	}
+
 	port := strconv.Itoa(*p)
 	listener, err := net.Listen("tcp", ":"+port)
 	if err != nil {
@@ -39,9 +54,10 @@ func main() {
 	}
 	actualPort := listener.Addr().(*net.TCPAddr).Port
 
-	fs := http.FileServer(http.Dir("."))
+	fs := http.FileServer(http.Dir(serveDir))
 	http.Handle("/", fs)
 	fmt.Println("[lser] Start local server")
+	fmt.Printf("[lser] Serving %s\n", serveDir)
 	fmt.Println("----- YOUR LOCAL URL -----")
 	fmt.Printf("http://localhost:%d\n", actualPort)
 

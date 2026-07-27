@@ -19,6 +19,9 @@ lser
 
 # When specifying a port number
 lser -p 3001
+
+# When serving a specific directory
+lser ./public
 ```
 
 ## License
