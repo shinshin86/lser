@@ -1,3 +1,3 @@
 module github.com/shinshin86/lser
 
-go 1.19
+go 1.22
